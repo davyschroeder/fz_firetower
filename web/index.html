@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firetower</title>
+<meta name="description" content="Firetower, a 1-bit game for the Flipper Zero: sweep the beam of your lighthouse over a dark sea and flash ships away from hidden rocks.">
+<style>
+:root{--bg:#0c0b12;--fg:#f3f1f8;--muted:#9a95ab;--accent:#ff8a3d;--accent-2:#ff4f8b;--line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.16);
+  --surface:rgba(255,255,255,.035);--code-bg:#0f0d16;color-scheme:dark;
+  --f-display:system-ui,-apple-system,"Segoe UI",sans-serif;--f-body:system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:1rem/1.6 var(--f-body);padding:1.5rem 16px 3rem;overflow-x:clip}
+.wrap{max-width:68rem;margin:0 auto}
+a{color:inherit}
+code{font-family:var(--f-mono);font-size:.92em;overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.25rem;border-radius:999px;font-weight:600;font-size:.95rem;text-decoration:none}
+.btn.primary{background:linear-gradient(100deg,var(--accent),var(--accent-2));color:#fff}
+.fz-head h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.03em;line-height:1.05;margin:0;color:var(--accent)}
+footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Flipper Zero page (flipper.html): the handheld with the playable Cavia Catch screen */
+.fz-game{scroll-margin-top:5rem}
+.fz-head{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;align-items:end;justify-content:space-between;margin-bottom:1rem}
+.fz-head h2{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.03em;line-height:1.05;margin:0;color:var(--accent)}
+.fz-head p{margin:0;color:var(--muted);max-width:46ch}
+.fz-dev{--shell:#2a2c3a;--shell2:#1d1f2b;background:linear-gradient(160deg,var(--shell),var(--shell2));border-radius:40px 40px 64px 40px;padding:clamp(14px,3vw,30px);
+  display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(12px,3vw,36px);align-items:center;box-shadow:0 24px 60px #0007,inset 0 2px 0 #ffffff14}
+.fz-bez{background:#111219;border-radius:16px;padding:clamp(8px,1.6vw,16px);box-shadow:inset 0 2px 8px #000a}
+.lcd{display:block;width:100%;aspect-ratio:2/1;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:4px;background:#ff8a00}
+.fz-lbl{display:flex;justify-content:space-between;margin-top:8px;font:11px var(--f-mono);color:#8a8ca3}
+.fz-pad{display:grid;justify-items:center;gap:14px}
+.fz-dpad{position:relative;width:min(100%,190px);aspect-ratio:1;border-radius:50%;background:#14151e;box-shadow:inset 0 3px 10px #000b,0 1px 0 #ffffff14}
+.fz-dpad button{position:absolute;border:0;background:transparent;color:#d9dae6;width:34%;height:34%;font-size:clamp(14px,2.4vw,20px);touch-action:none;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fz-dpad button.on,.fz-dpad button:active{color:#ff8a00}
+.fz-dpad .b-up{top:2%;left:33%}.fz-dpad .b-dn{bottom:2%;left:33%}.fz-dpad .b-lf{left:2%;top:33%}.fz-dpad .b-rt{right:2%;top:33%}
+.fz-dpad .b-ok{left:31%;top:31%;width:38%;height:38%;border-radius:50%;background:#3a3d52;font:600 clamp(11px,1.8vw,14px) var(--f-mono);box-shadow:0 3px 0 #0009}
+.fz-dpad .b-ok.on{background:#ff8a00;color:#1a1208;box-shadow:0 1px 0 #0009;transform:translateY(2px)}
+.fz-bk{border:0;background:#3a3d52;color:#d9dae6;border-radius:999px;padding:10px 18px;min-height:44px;font:600 13px var(--f-mono);box-shadow:0 3px 0 #0009;touch-action:none;justify-self:end;cursor:pointer}
+.fz-bk.on{background:#ff8a00;color:#1a1208}
+@media(max-width:620px){.fz-dev{grid-template-columns:minmax(0,1fr);border-radius:32px}.fz-pad{grid-template-columns:auto auto;align-items:end;justify-content:center}}
+.fz-bar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-top:14px;color:var(--muted);font-size:.95rem}
+.fz-bar kbd{font:500 .8rem var(--f-mono);background:var(--code-bg);border:1px solid var(--line-strong);border-radius:6px;padding:1px 7px;color:var(--fg)}
+.fz-btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 16px;min-height:44px;font:inherit;cursor:pointer}
+.fz-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:2rem;padding-block:2rem 1rem}
+.fz-info h2{font-family:var(--f-display);font-weight:800;font-size:1.5rem;letter-spacing:-.02em;color:var(--accent);margin:0 0 .8rem}
+.fz-rules{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.fz-rules li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center}
+.fz-rules canvas{width:44px;height:44px;image-rendering:pixelated;background:#ff8a00;border-radius:8px}
+.fz-steps{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.fz-info pre{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0 0;font:.85rem/1.5 var(--f-mono);overflow-x:auto}
+.fz-info .fz-btn{margin-top:8px}
+.fz-note{color:var(--muted);font-size:.9rem;margin-top:10px}
+.fz-gh{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+.fz-game+.fz-game{margin-top:3rem;padding-top:2.5rem;border-top:1px solid var(--line)}
+
+/* Pinball: the same handheld, turned a quarter turn. Screen on top, keys below, and the texts on it turn along. */
+.fz-tallwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.5rem 2.5rem;align-items:start}
+.fz-tallcol{display:grid;justify-items:center;max-width:100%}
+.fz-tallcol .fz-bar{max-width:22rem;justify-content:center;text-align:center}
+.fz-tallwrap .fz-info{grid-template-columns:minmax(0,1fr);padding-block:0}
+.fz-dev.fz-tall{grid-template-columns:auto;justify-items:center;gap:clamp(12px,2vh,22px);border-radius:40px 40px 40px 64px;padding:clamp(14px,2.4vw,24px);width:fit-content;max-width:100%}
+.fz-tall .fz-screen{display:flex;gap:8px;align-items:stretch}
+.fz-tall .fz-lbl{writing-mode:vertical-rl;margin:0;white-space:nowrap}
+.fz-tall .lcd{width:auto;height:min(54vh,480px);aspect-ratio:1/2;max-width:calc(100vw - 110px)}
+.fz-tall .fz-pad{grid-template-columns:auto auto;align-items:end;justify-content:center;gap:10px;position:relative}
+.fz-tall .fz-dpad{width:clamp(120px,22vh,160px);order:2}
+.fz-tall .fz-bk{order:1;align-self:end;justify-self:start;padding:14px 8px;min-width:44px}
+.fz-tall .b-ok span,.fz-tall .fz-bk span{display:inline-block;transform:rotate(90deg)}
+.fz-tall .fz-bk span{writing-mode:initial;white-space:nowrap}
+.fz-rules.fz-plain{list-style:disc;padding-left:1.2em}
+.fz-rules.fz-plain li{display:list-item}
+@media(max-width:760px){.fz-tallwrap{grid-template-columns:minmax(0,1fr)}.fz-tallwrap .fz-info{padding-block:1rem 0}}
+.fz-index{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 0}
+.fz-index a{text-decoration:none;font-size:.9rem;font-weight:500;padding:.45rem .9rem;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface)}
+.fz-index a:hover{background:var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="page-body fz-game" id="firetower" data-game="firetower">
+    <div class="fz-head">
+      <h1>Firetower</h1>
+      <p>A 1-bit game for the Flipper Zero. The sea is dark: sweep the beam of your lighthouse to find the hidden rocks, and flash the ships away from them.</p>
+    </div>
+    <div class="fz-dev">
+      <div>
+        <div class="fz-bez"><canvas class="lcd" width="128" height="64" aria-label="Game screen, 128 by 64 pixels"></canvas></div>
+        <div class="fz-lbl"><span>128×64 · 1-bit</span><span>Invict Game Studio</span></div>
+      </div>
+      <div class="fz-pad">
+        <div class="fz-dpad">
+          <button type="button" class="b-up" data-k="up" aria-label="Up">▲</button>
+          <button type="button" class="b-lf" data-k="left" aria-label="Left">◀</button>
+          <button type="button" class="b-ok" data-k="ok" aria-label="OK">OK</button>
+          <button type="button" class="b-rt" data-k="right" aria-label="Right">▶</button>
+          <button type="button" class="b-dn" data-k="down" aria-label="Down">▼</button>
+        </div>
+        <button type="button" class="fz-bk" data-k="back" aria-label="Back">↩ Back</button>
+      </div>
+    </div>
+    <div class="fz-bar">
+      <span><kbd>←</kbd> <kbd>→</kbd> turn the beam · <kbd>OK</kbd> / <kbd>Space</kbd> / <kbd>↑</kbd> flash · <kbd>Esc</kbd> pause</span>
+      <button type="button" class="fz-btn snd" aria-pressed="true">Sound: on</button>
+    </div>
+
+    <div class="fz-info">
+      <div>
+        <h2>How to play</h2>
+        <ul class="fz-rules">
+          <li><canvas width="16" height="16" data-s="ship"></canvas><span>Ships sail across the dark sea, and you only see their lantern blink. Every ship that reaches the other side is 1 point.</span></li>
+          <li><canvas width="16" height="16" data-s="rock"></canvas><span>Rocks only show up in your beam. A ship that hits one sinks and costs a heart. After three hearts you're out.</span></li>
+          <li><canvas width="16" height="16" data-s="tower"></canvas><span>Press OK to flash: every ship in the beam turns away from the next rock. The LAMP bar then charges again.</span></li>
+        </ul>
+        <p class="fz-note">Every 6 ships a new rock appears, and on some nights the fog makes your beam shorter.</p>
+      </div>
+      <div>
+        <h2>On your real Flipper</h2>
+        <ol class="fz-steps">
+          <li>Put <code>application.fam</code>, <code>firetower.c</code> and <code>firetower.png</code> together in a folder <code>firetower</code>.</li>
+          <li>Install ufbt and connect your Flipper with USB.</li>
+          <li>Build and start the game in that folder:</li>
+        </ol>
+<pre class="cmd">pip install --upgrade ufbt
+cd firetower
+ufbt launch</pre>
+        <button type="button" class="fz-btn cp">Copy commands</button>
+        <p class="fz-note">After that the game is also listed under Apps → Games. Back leaves it from the title screen, and holding Back always closes it.</p>
+        <div class="fz-gh"><a class="btn primary" href="https://github.com/davyschroeder/fz_firetower" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Invict Game Studio · <a href="https://davyschroeder.nl/flipper.html">davyschroeder.nl</a> · <a href="https://github.com/davyschroeder/fz_firetower">GitHub</a></footer>
+</div>
+<script>
+/* Firetower: a 1-bit game for the Flipper Zero (128x64), playable in the browser.
+   The sea is dark. Sweep the beam of your lighthouse to find the hidden rocks and flash ships off course.
+   The Flipper version (C) lives in github.com/davyschroeder/fz_firetower. Same rules, same sprites. */
+{
+const root=document.querySelector('[data-game="firetower"]');
+if(root){
+const W=128,H=64,cv=root.querySelector('canvas.lcd'),cx=cv.getContext('2d');
+const img=cx.createImageData(W,H),buf=new Uint8Array(W*H),lit=new Uint8Array(W*H);
+const ON=[28,18,8],OFF=[255,138,0];
+let OX=0,OY=0;
+/* c: 1 = dark pixel, 0 = lit pixel, 2 = invert */
+const px=(x,y,c=1)=>{x=(x+OX)|0;y=(y+OY)|0;if(x<0||y<0||x>=W||y>=H)return;const i=y*W+x;buf[i]=c===2?buf[i]^1:c};
+const isLit=(x,y)=>{x=(x+OX)|0;y=(y+OY)|0;return x>=0&&y>=0&&x<W&&y<H&&lit[y*W+x]===1};
+const box=(x,y,w,h,c=1)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(x+i,y+j,c)};
+const frm=(x,y,w,h,c=1)=>{for(let i=0;i<w;i++){px(x+i,y,c);px(x+i,y+h-1,c)}for(let j=0;j<h;j++){px(x,y+j,c);px(x+w-1,y+j,c)}};
+/* sprite: 'X' gets colour a, 'o' gets colour b */
+const spr=(s,x,y,flip,a=1,b=null)=>{for(let j=0;j<s.length;j++){const r=s[j],n=r.length;for(let i=0;i<n;i++){const ch=flip?r[n-1-i]:r[i];if(ch==='X')px(x+i,y+j,a);else if(ch==='o'&&b!==null)px(x+i,y+j,b)}}};
+/* sprite that only shows where the beam (or a flash) lights the sea */
+let flash=0;
+const sprLit=(s,x,y,flip)=>{for(let j=0;j<s.length;j++){const r=s[j],n=r.length;for(let i=0;i<n;i++)if((flip?r[n-1-i]:r[i])==='X'&&(flash>0||isLit(x+i,y+j)))px(x+i,y+j,1)}};
+
+const F={A:".X.X.XXXXX.XX.X",B:"XX.X.XXX.X.XXX.",C:".XXX..X..X...XX",D:"XX.X.XX.XX.XXX.",E:"XXXX..XX.X..XXX",F:"XXXX..XX.X..X..",G:".XXX..X.XX.X.XX",H:"X.XX.XXXXX.XX.X",I:"XXX.X..X..X.XXX",J:"..X..X..XX.X.X.",K:"X.XX.XXX.X.XX.X",L:"X..X..X..X..XXX",M:"X.XXXXXXXX.XX.X",N:"XX.X.XX.XX.XX.X",O:".X.X.XX.XX.X.X.",P:"XX.X.XXX.X..X..",Q:".X.X.XX.XX.X.XX",R:"XX.X.XXX.X.XX.X",S:".XXX...X...XXX.",T:"XXX.X..X..X..X.",U:"X.XX.XX.XX.XXXX",V:"X.XX.XX.XX.X.X.",W:"X.XX.XXXXXXXX.X",X:"X.XX.X.X.X.XX.X",Y:"X.XX.X.X..X..X.",Z:"XXX..X.X.X..XXX",0:"XXXX.XX.XX.XXXX",1:".X.XX..X..X.XXX",2:"XX...X.X.X..XXX",3:"XX...X.X...XXX.",4:"X.XX.XXXX..X..X",5:"XXXX..XX...XXX.",6:".XXX..XXXX.XXXX",7:"XXX..X.X..X..X.",8:"XXXX.XXXXX.XXXX",9:"XXXX.XXXX..XXX.",":":"....X.....X....","!":".X..X..X.....X.","+":"....X.XXX.X....","-":"......XXX......",".":".............X.","=":"...XXX...XXX...","?":"XX...X.X.....X."," ":"..............."};
+const txt=(t,x,y,s=1,c=1)=>{for(const ch of String(t).toUpperCase()){const g=F[ch];if(g)for(let k=0;k<15;k++)if(g[k]==='X')box(x+(k%3)*s,y+((k/3)|0)*s,s,s,c);x+=4*s}};
+const tw=(t,s=1)=>String(t).length*4*s-s;
+const ctx=(t,y,s=1,c=1)=>txt(t,(W-tw(t,s))>>1,y,s,c);
+
+const TOWER=["....X....","...XXX...","..XXXXX..","..XoXoX..","..XXXXX..",".XXXXXXX.","...XXX...","...XoX...","...XXX...","..XXXXX..","..XXoXX..","..XXXXX..",".XXXXXXX.","XXXXXXXXX"];
+const SHIP=["....X......","....XX.....","....XXX....","....X......","XXXXXXXXXXX",".XXXXXXXXX."];
+const ROCK=["..X....",".XXX.X.",".XXXXXX","XXXXXXX","XXXXXXX"];
+const HEART=[".X.X.","XXXXX","XXXXX",".XXX.","..X.."],HEART0=[".X.X.","X.X.X","X...X",".X.X.","..X.."];
+/* dark rim around the tower, so it stands out in the beam too */
+const TOWER_EDGE=[];for(let y=-1;y<=TOWER.length;y++)for(let x=-1;x<=9;x++){const at=(a,b)=>TOWER[b]&&TOWER[b][a]&&TOWER[b][a]!=='.';if(!at(x,y)&&(at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1)))TOWER_EDGE.push([x,y])}
+const LX=64,LY=52,COS2=Math.cos(14*Math.PI/180)**2;
+
+/* --- input --- */
+const held={};let presses=[];
+const dev=root.querySelector('.fz-dev');
+const btns=[...root.querySelectorAll('[data-k]')];
+const vis=(k,on)=>btns.forEach(b=>{if(b.dataset.k===k)b.classList.toggle('on',on)});
+const down=k=>{if(held[k])return;held[k]=true;presses.push(k);vis(k,true);wake()};
+const up=k=>{held[k]=false;vis(k,false)};
+btns.forEach(b=>{const k=b.dataset.k;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}down(k)});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,()=>up(k)));
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+});
+/* the keyboard plays the game whose handheld is most on screen */
+function mine(){let best=null,bv=0;document.querySelectorAll('.fz-dev').forEach(d=>{const r=d.getBoundingClientRect(),v=Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/Math.max(1,r.height);if(v>bv){bv=v;best=d}});return bv>.3&&best===dev}
+const KM={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'ok',' ':'ok',Escape:'back',Backspace:'back',a:'left',d:'right',w:'up',s:'down'};
+addEventListener('keydown',e=>{const k=KM[e.key];if(!k||e.ctrlKey||e.metaKey||e.altKey)return;const f=e.target.closest&&e.target.closest('a,input,textarea,select,button');if(f&&!f.closest('.fz-dev'))return;if(!mine())return;e.preventDefault();if(!e.repeat)down(k)});
+addEventListener('keyup',e=>{const k=KM[e.key];if(k)up(k)});
+addEventListener('blur',()=>Object.keys(held).forEach(up));
+
+/* --- buzzer --- */
+const NLL=(document.documentElement.lang||'').indexOf('nl')===0,UI=NLL?{snd:'Geluid: ',on:'aan',off:'uit',copied:'Gekopieerd',fail:'Kopi\u00ebren lukte niet'}:{snd:'Sound: ',on:'on',off:'off',copied:'Copied',fail:'Copy failed'};
+let ac=null,mute=false;
+const snd=root.querySelector('.snd');
+if(snd){snd.textContent=UI.snd+UI.on;snd.addEventListener('click',()=>{mute=!mute;snd.textContent=UI.snd+(mute?UI.off:UI.on);snd.setAttribute('aria-pressed',String(!mute))})}
+function wake(){if(mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(_){}}
+function tone(f,d=.05,f2){if(mute||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.linearRampToValueAtTime(f2,t+d);g.gain.value=.035;o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(_){}}
+const later=(ms,f)=>setTimeout(f,ms);
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(_){}};
+
+/* --- game --- */
+let st='title',tick=0,best=0,newBest=false;
+try{best=+localStorage.getItem('firetowerBest')||0}catch(_){}
+let ang=90,charge,ships,rocks,fx,saved,lives,level,spawn,shake,fog,msg,msgT;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+/* a new rock keeps clear of the other rocks and never pops up right in front of a ship */
+function addRock(){for(let t=0;t<60;t++){const r={x:rnd(16,104)|0,y:rnd(6,40)|0};if(rocks.every(o=>Math.abs(o.x-r.x)>14||Math.abs(o.y-r.y)>10)&&ships.every(s=>Math.abs(s.x-r.x)>40||Math.abs(s.y-r.y)>10)){rocks.push(r);return}}}
+function addShip(){const dir=Math.random()<.5?1:-1,y=rnd(5,40);ships.push({x:dir>0?-11:W,y,ty:y,dir,v:rnd(.22,.32)+level*.03,warn:0})}
+function reset(){ang=90;charge=1;flash=0;ships=[];rocks=[];fx=[];saved=0;lives=3;level=1;spawn=40;shake=0;fog=false;msg='';msgT=0;newBest=false;for(let i=0;i<3;i++)addRock()}
+reset();
+const beamLen=()=>fog?54:100;
+/* the wedge of the beam, however far away; the light you see also stops at beamLen() */
+function inWedge(x,y){const dx=x-LX,dy=y-LY,a=ang*Math.PI/180,dot=dx*Math.cos(a)-dy*Math.sin(a);return dot>0&&dot*dot>=(dx*dx+dy*dy)*COS2}
+function inBeam(x,y){const dx=x-LX,dy=y-LY,d2=dx*dx+dy*dy,L=beamLen();if(d2<6)return true;if(d2>L*L)return false;return inWedge(x,y)}
+function computeLit(){lit.fill(0);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(inBeam(x+.5,y+.5))lit[y*W+x]=1}
+const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+const shipBox=s=>({x:s.x+1,y:s.y+2,w:9,h:4}),rockBox=r=>({x:r.x+1,y:r.y+1,w:5,h:4});
+/* a warned ship turns away from the nearest rock ahead of it */
+function steer(s){
+ let near=null,nd=1e9;
+ for(const r of rocks){const ahead=s.dir>0?r.x+7>s.x+2:r.x<s.x+9;if(!ahead||Math.abs((r.y+2)-(s.ty+3))>=9)continue;const d=Math.abs(r.x-s.x);if(d<nd){nd=d;near=r}}
+ if(!near)return;
+ const upY=near.y-9,dnY=near.y+8,okU=upY>=3,okD=dnY<=42;
+ s.ty=okU&&okD?(Math.abs(upY-s.y)<=Math.abs(dnY-s.y)?upY:dnY):okU?upY:dnY;
+}
+function over(){st='over';tick=0;if(saved>best){best=saved;newBest=true;try{localStorage.setItem('firetowerBest',best)}catch(_){}}tone(300,.15);later(160,()=>tone(200,.15));later(320,()=>tone(110,.4))}
+
+function update(){
+ tick++;
+ const pr=presses;presses=[];
+ if(shake>0)shake--; /* in every state, or the game-over screen would keep shaking */
+ if(st==='title'){ang=90+70*Math.sin(tick/40);if(pr.includes('ok')){reset();st='play';tone(523,.06);later(70,()=>tone(784,.08))}return}
+ if(st==='pause'){if(pr.includes('ok')||pr.includes('back')){st='play';tone(660,.04)}return}
+ if(st==='over'){if(tick>20&&pr.includes('ok')){reset();st='play';tone(523,.06)}if(pr.includes('back'))st='title';return}
+ if(pr.includes('back')){st='pause';tone(440,.05);return}
+ if(held.left)ang=Math.min(172,ang+2.5);
+ if(held.right)ang=Math.max(8,ang-2.5);
+ if((pr.includes('ok')||pr.includes('up'))&&charge>=1){
+  flash=4;charge=0;tone(1600,.18,300);
+  /* the flash carries through fog: every ship in the wedge is warned */
+  for(const s of ships)if(inWedge(s.x+5,s.y+3)){steer(s);s.warn=30}
+ }
+ if(flash>0)flash--;
+ if(charge<1)charge=Math.min(1,charge+1/40);
+ if(msgT>0)msgT--;
+ const maxShips=Math.min(5,2+(level>>1));
+ if(--spawn<=0){if(ships.length<maxShips){addShip();spawn=Math.max(60,170-level*14)+rnd(0,60)|0}else spawn=20}
+ for(const s of ships){
+  s.x+=s.dir*s.v;s.y+=Math.max(-.3,Math.min(.3,s.ty-s.y));if(s.warn>0)s.warn--;
+  for(const r of rocks)if(hit(shipBox(s),rockBox(r))){
+   s.dead=true;lives--;shake=10;buzz(150);fx.push({x:s.x+5,y:s.y+3,t:24,boom:1});tone(140,.35,50);
+   if(lives<=0){over();return}
+   break;
+  }
+  if(!s.dead&&((s.dir>0&&s.x>W)||(s.dir<0&&s.x<-11))){
+   s.dead=true;saved++;fx.push({x:s.dir>0?W-12:2,y:s.y,t:24,s:'+1'});tone(880,.05);later(60,()=>tone(1320,.07));
+   const nl=1+(saved/6|0);
+   if(nl>level){level=nl;addRock();fog=level>=3&&level%2===1;msg=fog?'FOG ROLLS IN':'LEVEL '+level;msgT=70;later(160,()=>tone(fog?220:1046,.12))}
+  }
+ }
+ ships=ships.filter(s=>!s.dead);
+ for(const f of fx){f.t--;if(f.s)f.y-=.4}fx=fx.filter(f=>f.t>0);
+}
+
+function hud(){
+ box(0,0,23,7,1);const n=3;for(let i=0;i<n;i++)spr(i<lives?HEART:HEART0,1+i*7,1,false,0);
+ const s=String(saved);box(W-tw(s)-3,0,tw(s)+3,7,1);txt(s,W-tw(s)-1,1,1,0);
+ box(0,57,40,7,1);txt('LAMP',1,58,1,0);frm(18,58,20,5,0);box(19,59,Math.round(charge*18),3,0);
+ const l='LV'+level;box(W-tw(l)-3,57,tw(l)+3,7,1);txt(l,W-tw(l)-1,58,1,0);
+}
+function sea(){for(let y=4;y<48;y+=6)for(let x=0;x<W;x++)if(((x+y*3+(tick>>2))%19)===0&&(flash>0||isLit(x,y))){px(x,y);px(x+1,y-1);px(x+2,y)}}
+function draw(){
+ OX=OY=0;computeLit();
+ if(flash>0)buf.fill(0);else for(let i=0;i<W*H;i++)buf[i]=lit[i]?0:1;
+ if(shake>0){OX=(Math.random()*3|0)-1;OY=(Math.random()*3|0)-1}
+ sea();
+ const demo=st==='title';
+ const rs=demo?[{x:30,y:20},{x:88,y:30},{x:58,y:12}]:rocks;
+ for(const r of rs)sprLit(ROCK,r.x,r.y,false);
+ const ss=demo?[{x:((tick*.35)%(W+24))-12,y:36,dir:1,warn:0}]:ships;
+ for(const s of ss){
+  const fl=s.dir<0,x=Math.round(s.x),y=Math.round(s.y);sprLit(SHIP,x,y,fl);
+  const bx=fl?x:x+10,by=y+3;if(!(flash>0||isLit(bx,by))&&(tick>>3)%2===0)px(bx,by,0);
+  if(s.warn>0&&(s.warn>>2)%2)txt('!',x+4,y-7,1,2);
+ }
+ for(const f of fx){if(f.boom){const r=(24-f.t)/2;for(let k=0;k<12;k++){const a=k*Math.PI/6;px(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r*.7,2)}}else txt(f.s,f.x|0,f.y|0,1,2)}
+ for(const [ox,oy] of TOWER_EDGE)px(60+ox,50+oy,1);spr(TOWER,60,50,false,0,1);px(LX,LY,0);if(flash>0){frm(LX-2,LY-2,5,5,1)}
+ if(demo){
+  ctx('FIRETOWER',6,2,2);
+  if((tick>>4)%2===0)ctx('PRESS OK',24,1,2);
+  ctx('BEST '+best,32,1,2);
+  return flush();
+ }
+ hud();
+ if(msgT>0&&(msgT>>2)%2)ctx(msg,10,1,2);
+ if(st==='pause'){box(28,18,72,22,0);frm(28,18,72,22,1);ctx('PAUSE',22,2);ctx('OK = RESUME',33)}
+ if(st==='over'){
+  box(16,6,96,46,0);frm(16,6,96,46);frm(18,8,92,42);
+  ctx('GAME OVER',12,2);ctx('SHIPS SAVED '+saved,26);ctx('BEST '+best,33);
+  if(newBest&&(tick>>3)%2)ctx('NEW RECORD!',40);else if(!newBest)ctx('OK = AGAIN',42);
+ }
+ flush();
+}
+function flush(){const d=img.data;for(let i=0;i<W*H;i++){const c=buf[i]?ON:OFF,j=i*4;d[j]=c[0];d[j+1]=c[1];d[j+2]=c[2];d[j+3]=255}cx.putImageData(img,0,0)}
+
+/* off screen: pause, and stop drawing until the handheld is back in view */
+try{const io=new IntersectionObserver(es=>{for(const e of es){onscreen=e.isIntersecting;if(!onscreen){Object.keys(held).forEach(up);if(st==='play')st='pause'}}});io.observe(dev)}catch(_){}
+
+let last=performance.now(),acc=0,onscreen=true;const DT=1000/30;
+function loop(now){requestAnimationFrame(loop);if(!onscreen){last=now;return}acc+=Math.min(250,now-last);last=now;while(acc>=DT){update();acc-=DT}draw()}
+requestAnimationFrame(loop);
+
+/* mini sprites next to the rules */
+const MS={ship:SHIP,rock:ROCK,tower:TOWER};
+root.querySelectorAll('canvas[data-s]').forEach(c=>{
+ const g=c.getContext('2d'),id=g.createImageData(16,16),s=MS[c.dataset.s];if(!s)return;
+ const ox=(16-s[0].length)>>1,oy=(16-s.length)>>1,tower=c.dataset.s==='tower';
+ for(let y=0;y<16;y++)for(let x=0;x<16;x++){const r=s[y-oy],ch=r&&r[x-ox];let on=tower?!(ch==='X'):ch==='X';const col=on?ON:OFF,j=(y*16+x)*4;id.data[j]=col[0];id.data[j+1]=col[1];id.data[j+2]=col[2];id.data[j+3]=255}
+ g.putImageData(id,0,0);
+});
+const cp=root.querySelector('.cp'),cmd=root.querySelector('.cmd');
+if(cp&&cmd)cp.addEventListener('click',()=>{cp.dataset.label=cp.dataset.label||cp.textContent;const done=t=>{cp.textContent=t;setTimeout(()=>{cp.textContent=cp.dataset.label},2000)};
+ try{navigator.clipboard.writeText(cmd.textContent).then(()=>done(UI.copied),()=>done(UI.fail))}catch(_){done(UI.fail)}});
+}
+}
+</script>
+</body>
+</html>
