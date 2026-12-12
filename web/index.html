@@ -21,7 +21,7 @@ code{font-family:var(--f-mono);font-size:.92em;overflow-wrap:anywhere}
 .fz-head h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.03em;line-height:1.05;margin:0;color:var(--accent)}
 footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* Flipper Zero page (flipper.html): the handheld with the playable Cavia Catch screen */
+/* Flipper Zero games (cavia-catch.html, firetower.html, pinball.html): the handheld with the playable screen */
 .fz-game{scroll-margin-top:5rem}
 .fz-head{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;align-items:end;justify-content:space-between;margin-bottom:1rem}
 .fz-head h2{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.03em;line-height:1.05;margin:0;color:var(--accent)}
@@ -54,37 +54,65 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);color
 .fz-info .fz-btn{margin-top:8px}
 .fz-note{color:var(--muted);font-size:.9rem;margin-top:10px}
 .fz-gh{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
-.fz-game+.fz-game{margin-top:3rem;padding-top:2.5rem;border-top:1px solid var(--line)}
+/* the list of games above the handheld */
+.fz-picker{margin:0 0 1.5rem}
+.fz-picker-h{font:600 .8rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 .6rem}
+.fz-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:.75rem}
+.fz-pick{display:grid;grid-template-rows:auto auto auto;align-content:start;gap:.15rem;min-width:0;overflow-wrap:anywhere;padding:.6rem;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:inherit;text-decoration:none;transition:border-color .2s,transform .2s}
+.fz-pick img{width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:10px;image-rendering:pixelated;margin-bottom:.4rem}
+.fz-pick-name{font-weight:700}
+.fz-pick-sub{color:var(--muted);font-size:.85rem}
+a.fz-pick:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.fz-pick.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.fz-soon{place-content:center;text-align:center;border-style:dashed;color:var(--muted);min-height:6rem}
+.fz-soon .fz-pick-name{font-weight:500}
+.fz-anchor{position:relative;top:-5rem}
 
-/* Pinball: the same handheld, turned a quarter turn. Screen on top, keys below, and the texts on it turn along. */
-.fz-tallwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.5rem 2.5rem;align-items:start}
-.fz-tallcol{display:grid;justify-items:center;max-width:100%}
-.fz-tallcol .fz-bar{max-width:22rem;justify-content:center;text-align:center}
-.fz-tallwrap .fz-info{grid-template-columns:minmax(0,1fr);padding-block:0}
-.fz-dev.fz-tall{grid-template-columns:auto;justify-items:center;gap:clamp(12px,2vh,22px);border-radius:40px 40px 40px 64px;padding:clamp(14px,2.4vw,24px);width:fit-content;max-width:100%}
-.fz-tall .fz-screen{display:flex;gap:8px;align-items:stretch}
-.fz-tall .fz-lbl{writing-mode:vertical-rl;margin:0;white-space:nowrap}
-.fz-tall .lcd{width:auto;height:min(54vh,480px);aspect-ratio:1/2;max-width:calc(100vw - 110px)}
-.fz-tall .fz-pad{grid-template-columns:auto auto;align-items:end;justify-content:center;gap:10px;position:relative}
-.fz-tall .fz-dpad{width:clamp(120px,22vh,160px);order:2}
-.fz-tall .fz-bk{order:1;align-self:end;justify-self:start;padding:14px 8px;min-width:44px}
-.fz-tall .b-ok span,.fz-tall .fz-bk span{display:inline-block;transform:rotate(90deg)}
-.fz-tall .fz-bk span{writing-mode:initial;white-space:nowrap}
+/* The handheld looks like a white Flipper Zero: angled left end, dark screen frame, orange round buttons */
+.fz-dev{--shell:#f4f3ef;--shell2:#e4e2dc;background:linear-gradient(180deg,var(--shell),var(--shell2));border-radius:0;
+  --fz-clip:polygon(15.81% 3.99%,16.18% 2.77%,16.49% 1.77%,16.74% 1.00%,16.94% 0.44%,17.08% 0.11%,17.16% 0.00%,calc(100% - 34px) 0px,calc(100% - 21px) 2.6px,calc(100% - 10px) 10px,calc(100% - 2.6px) 21px,calc(100% - 0px) 34px,calc(100% - 0px) calc(100% - 34px),calc(100% - 2.6px) calc(100% - 21px),calc(100% - 10px) calc(100% - 10px),calc(100% - 21px) calc(100% - 2.6px),calc(100% - 34px) calc(100% - 0px),8.76% 100.00%,8.66% 99.92%,8.55% 99.67%,8.42% 99.25%,8.26% 98.66%,8.09% 97.91%,7.91% 96.99%,2.55% 69.90%,2.12% 67.28%,1.84% 64.57%,1.71% 61.78%,1.73% 58.91%,1.91% 55.95%,2.24% 52.91%,2.73% 49.78%,3.37% 46.57%,4.16% 43.28%,5.10% 39.90%);clip-path:var(--fz-clip);
+  padding:clamp(16px,3vw,32px) clamp(18px,3vw,36px) clamp(16px,3vw,32px) clamp(56px,17%,190px);box-shadow:none}
+.fz-shell{filter:drop-shadow(0 22px 40px #000a) drop-shadow(0 2px 0 #fff3)}
+.fz-bez{background:#3a3b3f;border-radius:14px;box-shadow:inset 0 2px 6px #000c,0 1px 0 #fff}
+.fz-lbl{color:#7c7a74}
+.fz-dpad{background:radial-gradient(circle at 40% 35%,#ff9a3c,#f07a1c 70%);box-shadow:0 4px 0 #c45f10,0 8px 18px #0003,inset 0 2px 0 #ffffff55}
+.fz-dpad button{color:#c65a0c}
+.fz-dpad button.on,.fz-dpad button:active{color:#fff}
+.fz-dpad .b-ok{background:radial-gradient(circle at 40% 35%,#ffa552,#f58424);color:#8a3d06;box-shadow:0 3px 0 #c45f10}
+.fz-dpad .b-ok.on{background:#d96812;color:#fff;box-shadow:0 1px 0 #a84e0c}
+.fz-bk{background:radial-gradient(circle at 40% 35%,#ff9a3c,#f07a1c);color:#fff;box-shadow:0 3px 0 #c45f10}
+.fz-bk.on{background:#d96812;color:#fff}
+@media(max-width:620px){
+  .fz-dev{clip-path:polygon(0 6%,8% 0,92% 0,100% 6%,100% 100%,0 100%);padding:28px 16px 18px;border-radius:0 0 28px 28px}
+  .fz-dpad{width:min(52vw,190px)}
+}
+.fz-pick img[src^="flipper-front"]{background:var(--code-bg);object-fit:contain}
+
+/* Pinball: the same handheld turned a quarter turn, screen on top, as you hold the real Flipper for this game.
+   .fz-turn keeps room for the upright shape (pinball.js makes it as wide as the handheld is high), the handheld
+   inside is laid out lying down and then turned. Its sizes follow its own length, not the width of the page. */
+.fz-turnwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.5rem 3rem;align-items:start}
+.fz-turncol{display:grid;justify-items:center;max-width:100%}
+.fz-turncol .fz-bar{max-width:24rem;justify-content:center;text-align:center}
+.fz-turnwrap .fz-info{grid-template-columns:minmax(0,1fr);padding-block:0}
+.fz-turn{--len:clamp(560px,108vh,980px);position:relative;width:calc(var(--len)*.4);height:var(--len);filter:drop-shadow(0 22px 40px #000a)}
+.fz-turn .fz-shell{position:absolute;left:50%;top:50%;width:var(--len);transform:translate(-50%,-50%) rotate(90deg);filter:none}
+.fz-turn .fz-dev{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:3%;clip-path:var(--fz-clip);padding:3.2% 3.6% 3.2% 17%;border-radius:0}
+.fz-turn .fz-bez{padding:4%}
+.fz-turn .fz-pad{grid-template-columns:none;align-items:normal;justify-content:normal}
+.fz-turn .fz-dpad{width:min(100%,190px)}
 .fz-rules.fz-plain{list-style:disc;padding-left:1.2em}
 .fz-rules.fz-plain li{display:list-item}
-@media(max-width:760px){.fz-tallwrap{grid-template-columns:minmax(0,1fr)}.fz-tallwrap .fz-info{padding-block:1rem 0}}
-.fz-index{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 0}
-.fz-index a{text-decoration:none;font-size:.9rem;font-weight:500;padding:.45rem .9rem;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface)}
-.fz-index a:hover{background:var(--line)}
+/* touch screens and narrow windows: the whole handheld fits on the screen, the keys included */
+@media(hover:none),(max-width:760px){.fz-turn{--len:clamp(460px,calc(100vh - 6.5rem),860px)}}
+@media(max-width:760px){.fz-turnwrap{grid-template-columns:minmax(0,1fr)}.fz-turnwrap .fz-info{padding-block:1rem 0}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <section class="page-body fz-game" id="firetower" data-game="firetower">
-    <div class="fz-head">
-      <h1>Firetower</h1>
-      <p>A 1-bit game for the Flipper Zero. The sea is dark: sweep the beam of your lighthouse to find the hidden rocks, and flash the ships away from them.</p>
-    </div>
+  <header class="fz-head"><h1>Firetower</h1><p>A 1-bit game for the Flipper Zero. The sea is dark: sweep the beam of your lighthouse to find the hidden rocks, and flash the ships away from them.</p></header>
+  <section class="page-body fz-game" id="play" data-game="firetower">
+    <div class="fz-shell">
     <div class="fz-dev">
       <div>
         <div class="fz-bez"><canvas class="lcd" width="128" height="64" aria-label="Game screen, 128 by 64 pixels"></canvas></div>
@@ -100,6 +128,7 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);color
         </div>
         <button type="button" class="fz-bk" data-k="back" aria-label="Back">↩ Back</button>
       </div>
+    </div>
     </div>
     <div class="fz-bar">
       <span><kbd>←</kbd> <kbd>→</kbd> turn the beam · <kbd>OK</kbd> / <kbd>Space</kbd> / <kbd>↑</kbd> flash · <kbd>Esc</kbd> pause</span>

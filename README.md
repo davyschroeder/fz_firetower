@@ -4,7 +4,7 @@ A 1-bit game for the Flipper Zero. The sea is dark: sweep the beam of your light
 
 ![Firetower on the 128x64 screen: the beam lights up a ship and a rock](screenshots/firetower.png)
 
-**Play it in your browser:** [davyschroeder.nl/flipper.html](https://davyschroeder.nl/flipper.html#firetower)
+**Play it in your browser:** [davyschroeder.nl/firetower.html](https://davyschroeder.nl/firetower.html)
 
 ## How to play
 
@@ -47,6 +47,6 @@ The game logic and the drawing of the C version have been run on a PC against a 
 | `firetower.png` | Icon in the app menu (10x10) |
 | `web/index.html` | The browser version, one file that also works from disk |
 
-The browser version is made from the Flipper Zero page of [davyschroeder.nl](https://davyschroeder.nl/flipper.html); both versions have the same rules and the same sprites.
+The browser version is made from the game's page on [davyschroeder.nl](https://davyschroeder.nl/firetower.html); both versions have the same rules and the same sprites.
 
 Invict Game Studio · [davyschroeder.nl](https://davyschroeder.nl)
