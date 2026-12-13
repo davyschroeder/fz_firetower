@@ -1,5 +1,5 @@
 /*
- * Firetower - Invict Game Studio
+ * Lighthouse - Invict Game Studio
  * Flipper Zero external app (.fap). Build: ufbt launch
  *
  * The sea is dark. Sweep the beam of your lighthouse to find the hidden rocks,
@@ -110,7 +110,9 @@ static int best_load(void) {
     int best = 0;
     Storage* s = furi_record_open(RECORD_STORAGE);
     File* f = storage_file_alloc(s);
-    if(storage_file_open(f, BEST_PATH, FSAM_READ, FSOM_OPEN_EXISTING)) {
+    /* the game used to be called Firetower: keep a high score saved under that name */
+    if(storage_file_open(f, BEST_PATH, FSAM_READ, FSOM_OPEN_EXISTING) ||
+       (storage_file_close(f), storage_file_open(f, EXT_PATH("apps_data/firetower/best.bin"), FSAM_READ, FSOM_OPEN_EXISTING))) {
         if(storage_file_read(f, &best, sizeof(best)) != sizeof(best)) best = 0;
     }
     storage_file_close(f);
@@ -536,7 +538,7 @@ static void draw_cb(Canvas* c, void* ctx) {
 
     if(demo) {
         canvas_set_font(c, FontPrimary);
-        draw_str_rim(c, 64, 4, "FIRETOWER");
+        draw_str_rim(c, 64, 4, "LIGHTHOUSE");
         canvas_set_font(c, FontSecondary);
         if(((g->tick >> 4) & 1) == 0) draw_str_rim(c, 64, 20, "Press OK");
         snprintf(buf, sizeof(buf), "Best %d", g->best);
@@ -617,7 +619,7 @@ static void timer_cb(void* ctx) {
 }
 
 /* ---------- main ---------- */
-int32_t firetower_app(void* p) {
+int32_t lighthouse_app(void* p) {
     UNUSED(p);
     srand(furi_get_tick());
 
