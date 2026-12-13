@@ -22,6 +22,17 @@ A 1-bit game for the Flipper Zero. The sea is dark: sweep the beam of your light
 
 ## On your real Flipper
 
+### Download (easiest)
+
+1. Download [`firetower.fap`](https://github.com/davyschroeder/fz_firetower/releases/latest/download/firetower.fap). It is built automatically from the newest code on `main` for the official firmware.
+2. Open [qFlipper](https://flipper.net/downloads) and connect your Flipper with USB.
+3. In the file manager, drag the file to `SD Card/apps/Games`.
+4. Start it on your Flipper with **Apps → Games**.
+
+Does the Flipper say the API doesn't match? Update the firmware in qFlipper first.
+
+### Build it yourself
+
 1. Download this repository (Code → Download ZIP) or clone it. The app needs `application.fam`, `firetower.c` and `firetower.png` together in one folder.
 2. Install [ufbt](https://github.com/flipperdevices/flipperzero-ufbt) and connect your Flipper with USB.
 3. Build and start the game in that folder:
