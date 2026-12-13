@@ -38,3 +38,7 @@ jobs:
             gh release create latest-build --title "Latest build" --notes "$notes" --latest
           fi
           gh release upload latest-build "$FAP_DIR"/*.fap --clobber
+          # remove files of an older name of the game, so only the newest build is left
+          for old in $(gh release view latest-build --json assets -q '.assets[].name'); do
+            [ -e "$FAP_DIR/$old" ] || gh release delete-asset latest-build "$old" -y
+          done
