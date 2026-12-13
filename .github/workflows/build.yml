@@ -1,0 +1,40 @@
+# Builds the game for the official Flipper Zero firmware (release channel) on every push to main,
+# and puts the ready-made .fap on the "latest-build" release on GitHub.
+name: Build .fap
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build with ufbt
+        id: build
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1
+        with:
+          sdk-channel: release
+
+      - name: Publish the .fap on the latest-build release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAP_DIR: ${{ steps.build.outputs.fap-dir }}
+          API: ${{ steps.build.outputs.api-version }}
+        run: |
+          set -e
+          git tag -f latest-build
+          git push -f origin latest-build
+          notes="Ready-made build for the official Flipper Zero firmware (release channel, API $API), made from the newest code on main. Put the .fap on your Flipper's SD card in apps/Games with qFlipper."
+          if gh release view latest-build >/dev/null 2>&1; then
+            gh release edit latest-build --notes "$notes"
+          else
+            gh release create latest-build --title "Latest build" --notes "$notes" --latest
+          fi
+          gh release upload latest-build "$FAP_DIR"/*.fap --clobber
