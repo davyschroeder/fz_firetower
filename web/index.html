@@ -113,6 +113,9 @@ a.fz-pick:hover{border-color:var(--line-strong);transform:translateY(-2px)}
 .fz-build{margin:1rem 0 .6rem;border:1px solid var(--line);border-radius:12px;padding:.5rem .8rem}
 .fz-build summary{cursor:pointer;font-weight:600}
 .fz-build[open] summary{margin-bottom:.6rem}
+
+/* the line that shows up under the handheld once a game controller is seen (fz-gamepad.js) */
+.fz-pad-hint{flex-basis:100%;font-size:.88rem}
 </style>
 </head>
 <body>
@@ -373,6 +376,78 @@ if(cp&&cmd)cp.addEventListener('click',()=>{cp.dataset.label=cp.dataset.label||c
  try{navigator.clipboard.writeText(cmd.textContent).then(()=>done(UI.copied),()=>done(UI.fail))}catch(_){done(UI.fail)}});
 }
 }
+
+/* Game controllers for the Flipper Zero games in the browser.
+   The build (tools/build.py) adds this script to every page with a Flipper handheld (.fz-dev), so a new
+   Flipper game gets controller support without any work. It turns the controller into the keys the games
+   already listen to, so each game handles it exactly like the keyboard:
+     D-pad or left stick  -> arrow keys (the Flipper's D-pad)
+     A, X or Start        -> Enter     (OK)
+     B, Y or Select       -> Escape    (Back)
+     L and R (shoulders, triggers) -> whatever the game asks for in data-pad-l / data-pad-r on its
+                             [data-game] element, e.g. data-pad-l="left" data-pad-r="right" for the pinball flippers (named as on the keyboard).
+   As with the keyboard, the game whose handheld is most on screen gets the input. */
+(function(){
+  if (!navigator.getGamepads) return;
+  var KEY = {up:'ArrowUp', down:'ArrowDown', left:'ArrowLeft', right:'ArrowRight', ok:'Enter', back:'Escape'};
+  var down = {}, seen = false, running = false;
+  var nl = (document.documentElement.lang || '').indexOf('nl') === 0;
+
+  function send(type, k){
+    try { document.dispatchEvent(new KeyboardEvent(type, {key: KEY[k], bubbles: true, cancelable: true})); } catch(_) {}
+  }
+  /* the extra buttons the game on screen asks for (only one game per page, so the first one does) */
+  function extra(){
+    var el = document.querySelector('[data-game][data-pad-l], [data-game][data-pad-r]');
+    return el ? {l: el.getAttribute('data-pad-l'), r: el.getAttribute('data-pad-r')} : {};
+  }
+  function state(){
+    var pads = navigator.getGamepads() || [], st = null, ex = extra();
+    for (var i = 0; i < pads.length; i++){
+      var p = pads[i]; if (!p || !p.connected) continue;
+      st = st || {up:false, down:false, left:false, right:false, ok:false, back:false};
+      var b = function(n){ var x = p.buttons[n]; return !!(x && (x.pressed || x.value > 0.4)); };
+      var ax = p.axes[0] || 0, ay = p.axes[1] || 0;
+      st.up = st.up || b(12) || ay < -0.5;
+      st.down = st.down || b(13) || ay > 0.5;
+      st.left = st.left || b(14) || ax < -0.5;
+      st.right = st.right || b(15) || ax > 0.5;
+      st.ok = st.ok || b(0) || b(2) || b(9);
+      st.back = st.back || b(1) || b(3) || b(8);
+      if (ex.l && KEY[ex.l]) st[ex.l] = st[ex.l] || b(4) || b(6);
+      if (ex.r && KEY[ex.r]) st[ex.r] = st[ex.r] || b(5) || b(7);
+    }
+    return st;
+  }
+  /* a line under the handheld once a controller is seen */
+  function hint(){
+    document.querySelectorAll('.fz-bar').forEach(function(bar){
+      if (bar.querySelector('.fz-pad-hint')) return;
+      var s = document.createElement('span');
+      s.className = 'fz-pad-hint';
+      s.textContent = nl ? '🎮 Controller: D-pad of stick, A = OK, B = terug' : '🎮 Controller: D-pad or stick, A = OK, B = Back';
+      bar.appendChild(s);
+    });
+  }
+  function poll(){
+    var st = state();
+    if (!st){
+      Object.keys(down).forEach(function(k){ if (down[k]){ down[k] = false; send('keyup', k); } });
+      running = false;
+      return;
+    }
+    if (!seen){ seen = true; hint(); }
+    Object.keys(KEY).forEach(function(k){
+      if (st[k] && !down[k]){ down[k] = true; send('keydown', k); }
+      else if (!st[k] && down[k]){ down[k] = false; send('keyup', k); }
+    });
+    requestAnimationFrame(poll);
+  }
+  function start(){ if (!running){ running = true; requestAnimationFrame(poll); } }
+  window.addEventListener('gamepadconnected', start);
+  /* a controller that was already plugged in before the page opened shows up on its first button press */
+  start();
+})();
 </script>
 </body>
 </html>
